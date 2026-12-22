@@ -1,0 +1,33 @@
+{
+  "created_utc": "2026-12-11T10:04:36.634892+00:00",
+  "configuration": {
+    "model": "qwen3.5:9b-q4_K_M",
+    "prompt_sha256": "2700bdd4b637bf94b2ebbc130c7a1202a4e8e5a5f5bf5d17e681b10d8d2bcc3a",
+    "context_sha256": "cdf70e518cc97e29ffe8de06b59ca58b23af51005864d2dfefcda3f55534bd2a",
+    "schema_sha256": "a59901be6622be3a2279bd60c9845f6003af0a04da9e4e004acebd52d6c6f908",
+    "tokenizer": {
+      "repo": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    },
+    "options": {
+      "temperature": 0,
+      "num_ctx": 16384,
+      "num_predict": 2048
+    },
+    "think": false,
+    "keep_alive": "10m",
+    "preprocessor_version": "plain-text-v2",
+    "uncertainty_policy": "model_outputs_11_when_unsure",
+    "concurrency": 1,
+    "model_digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+    "ollama_version": "0.40.21",
+    "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+    "inputs_sha256": "0c045faf9f833d6260f048eaa4742e4e1df0db5f97af3ddc228b8b722d427a02",
+    "python_packages": {
+      "ollama": "0.6.5",
+      "pydantic": "2.14.4",
+      "transformers": "4.57.6",
+      "scikit-learn": "1.7.2"
+    }
+  }
+}

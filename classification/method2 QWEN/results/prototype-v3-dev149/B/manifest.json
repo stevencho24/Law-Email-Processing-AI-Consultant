@@ -1,0 +1,52 @@
+{
+  "created_utc": "2026-12-12T07:17:35.655961+00:00",
+  "configuration": {
+    "variant": "B",
+    "factors": {
+      "think": false,
+      "evidence_first": true
+    },
+    "model": "qwen3.5:9b-q4_K_M",
+    "options": {
+      "temperature": 0,
+      "num_ctx": 24576,
+      "num_predict": 8192
+    },
+    "keep_alive": "10m",
+    "concurrency": 1,
+    "stream": false,
+    "system_sha256": "a84a44b7bc71ab983f739f15c34a46f557e8e646e2e7068f381cd866ee3f8e5f",
+    "context_sha256": "cdf70e518cc97e29ffe8de06b59ca58b23af51005864d2dfefcda3f55534bd2a",
+    "schema_sha256": "b008e94a0b1ff2ad132a6e8968e40300d7c0f54b057c7577ab901065103123d5",
+    "tokenizer": {
+      "repo": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    },
+    "uncertainty_policy": "same_as_v1_model_outputs_11_when_unsure",
+    "evidence_instruction": "Before selecting categories, generate brief exact evidence quotes, then identify the current intent, and only then choose category IDs.\nInclude a short subject quote and a short current-body quote when available. Use quoted history only when needed to interpret the current request, and identify it as quoted_history.\nThe subject helps frame intent but may be stale. If it conflicts with the current body's request, prioritize the current request. A topic mentioned in the subject/history does not by itself request that service.\nDescribe current_intent in one concise sentence: requested action, target application, filing stage and who must act when relevant. Mark missing facts as unknown rather than inventing them.\nGenerate JSON fields in exactly this order: evidence, current_intent, categories. Quotes must be copied, not paraphrased or shortened with ellipses. Return only JSON matching the schema.",
+    "budget_comparison_note": "All v3 variants use 24576 context/8192 generation; historical v1 used 16384/2048. Thinking and final-answer tokens share the generation allowance.",
+    "factor_scope_note": "Evidence-first includes evidence/intent fields and subject/current-body guidance; it is not a pure JSON-key-order ablation.",
+    "model_digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+    "ollama_version": "0.40.21",
+    "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+    "capabilities": [
+      "completion",
+      "vision",
+      "tools",
+      "thinking"
+    ],
+    "source_files": {
+      "prototype_v3/__init__.py": "89948d51b22248782e135276667135ad6f6412ddce3fec9428c1eca2a442d8c8",
+      "prototype_v3/classifier.py": "a037e6dd036875fb59bde6a2f81d196354672833507971161ea71e56bcd4ab8b",
+      "prototype_v3/report.py": "33d6e626aa6e63c77ae3f351f88d48c2df528cf70a86e09e52828cc868426cae",
+      "prototype_v3/run.py": "aa5364f67d46afd764c13c1403b21c3acd936b94f723f6e5f3f700da67691f7a",
+      "prototype_v3/README.md": "66307f731739662d205d638e6bb6f1962ae1ab7a5d805db2834a0af7c6ccd48b"
+    },
+    "split_sha256": "5793c80becdc5ef7f3ce087ed8ecde949ba1bfad2fff77f3cb57566103008299",
+    "input_tokens_min_max": [
+      2638,
+      13857
+    ],
+    "planned_emails": 149
+  }
+}

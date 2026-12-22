@@ -1,0 +1,105 @@
+# Publication allowlist: everything stays private unless explicitly listed below.
+# This includes unknown future files and email-derived content in ANY file format.
+# Ignoring a file does not delete it or remove it from existing Git history.
+*
+
+# Reviewed public documentation and diagram.
+!/.gitignore
+!/README.md
+!/forAgentREADME.md
+!/patent-pipeline.png
+!/requirements-preprocessing.txt
+
+# Shared ingestion and synthetic parser tests.
+!/classification/
+!/classification/__init__.py
+!/classification/parse_msg.py
+!/classification/dataset.py
+!/classification/tests/
+!/classification/tests/test_parse_msg.py
+!/classification/knowledge/
+!/classification/knowledge/qwen_classification_context.md
+
+# Current classifier and its required parent implementation.
+!/classification/method2 QWEN/
+!/classification/method2 QWEN/classify.py
+!/classification/method2 QWEN/evaluate.py
+!/classification/method2 QWEN/setup_tokenizer.py
+!/classification/method2 QWEN/requirements.txt
+!/classification/method2 QWEN/requirements-lock.txt
+!/classification/method2 QWEN/prompts/
+!/classification/method2 QWEN/prompts/classify_system.md
+!/classification/method2 QWEN/tests/
+!/classification/method2 QWEN/tests/test_classify.py
+!/classification/method2 QWEN/prototype_v3/
+!/classification/method2 QWEN/prototype_v3/__init__.py
+!/classification/method2 QWEN/prototype_v3/classifier.py
+!/classification/method2 QWEN/prototype_v4/
+!/classification/method2 QWEN/prototype_v4/__init__.py
+!/classification/method2 QWEN/prototype_v4/classifier.py
+!/classification/method2 QWEN/prototype_v4/contract.py
+!/classification/method2 QWEN/prototype_v4/inputs.py
+
+# Exactly these static runtime contracts are safe; per-email results stay ignored.
+!/classification/method2 QWEN/results/
+!/classification/method2 QWEN/results/prototype-v1/
+!/classification/method2 QWEN/results/prototype-v1/manifest.json
+!/classification/method2 QWEN/results/prototype-v1/system_prompt_snapshot.md
+!/classification/method2 QWEN/results/prototype-v3-dev149/
+!/classification/method2 QWEN/results/prototype-v3-dev149/B/
+!/classification/method2 QWEN/results/prototype-v3-dev149/B/manifest.json
+!/classification/method2 QWEN/results/prototype-v3-dev149/B/system_prompt_snapshot.md
+!/classification/method2 QWEN/results/prototype-v3-dev149/B/schema.json
+
+# Four core post-classification files and their environment specifications.
+!/post_classification/
+!/post_classification/extraction/
+!/post_classification/extraction/schemas.py
+!/post_classification/extraction/pipeline.py
+!/post_classification/storage/
+!/post_classification/storage/archive.py
+!/post_classification/storage/state.py
+!/post_classification/requirements-pipeline.txt
+!/post_classification/requirements-pipeline-lock.txt
+
+# Source-only keyword baseline and reusable retrieval/packing dependencies.
+# Historical directory names do not select a dense/hybrid baseline.
+!/post_classification/experiments/
+!/post_classification/experiments/bm25_field_keywords_v1_only_chunkextract/
+!/post_classification/experiments/bm25_field_keywords_v1_only_chunkextract/schemas.py
+!/post_classification/experiments/hybrid_retrieval/
+!/post_classification/experiments/hybrid_retrieval/retrieval.py
+!/post_classification/experiments/hybrid_regtrieval_8k_v2/
+!/post_classification/experiments/hybrid_regtrieval_8k_v2/compact.py
+
+# SFT V2 runtime/evaluator and genuinely data-free tests.
+# Corpus preparation, verification bundles, datasets, runs and weights stay local.
+!/QWEN SFT V2/
+!/QWEN SFT V2/train.py
+!/QWEN SFT V2/evaluation.py
+!/QWEN SFT V2/tests/
+!/QWEN SFT V2/tests/test_train.py
+!/QWEN SFT V2/tests/test_evaluation.py
+
+# Defense in depth: never publish these, even if an ancestor is later allowed.
+.private/
+.env
+.env.*
+.DS_Store
+.venv*/
+__pycache__/
+*.py[cod]
+*.[mM][sS][gG]
+*.[eE][mM][lL]
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.bin
+*.sqlite
+*.sqlite3
+*.db
+*.zip
+*.tar
+*.tar.gz
+~$*

@@ -1,0 +1,10 @@
+# Isolated offline pipeline; optional document models must be prefetched separately.
+extract-msg==0.55.0
+ollama==0.6.5
+pydantic==2.14.4
+transformers==4.57.6
+tokenizers==0.22.2
+openpyxl==3.1.5
+PyMuPDF==1.28.2
+docling==2.158.0
+easyocr==1.7.2
