@@ -4,15 +4,17 @@ A local-first pipeline that classifies patent-law correspondence and extracts st
 
 ![Patent email classification, BM25 retrieval, QLoRA extraction and Excel pipeline](patent-pipeline.png)
 
+Patent-law correspondence mixes multilingual requests with attachments, so staff must piece together instructions and matter details across sources. This project aims to reduce manual triage and data entry through a privacy-focused local AI workflow that prioritizes catching required tasks and facts.
+
 ## Method
 
 | Stage | Method | Output |
 |---|---|---|
-| Parse | MSG/EML plain text; PyMuPDF/Docling for attachments, with OCR or selective vision as needed. Preserve history and source references. | Source-tagged text |
-| Classify | V4 Ablation 1 identifies requested actions and assigns multiple categories where appropriate. | Categories and actions |
-| Retrieve | Keyword-only BM25; top five candidates per field, deduplicated and packed within 8,192 input tokens. | Evidence packet |
-| Extract | SFT V2 generates category-specific values-only JSON, with repeated records and nulls for missing information. | Field records |
-| Review and store | Validate, obtain human approval, and generate Excel through openpyxl; track versions and review state in SQLite. | JSON, Excel and processing state |
+| Parse | [MSG/EML](classification/parse_msg.py#L84) plain text; [PyMuPDF/Docling](post_classification/extraction/pipeline.py#L201) for attachments, with OCR or selective vision as needed. Preserve history and source references. | Source-tagged text |
+| Classify | [V4 Ablation 1](classification/method2%20QWEN/prototype_v4/classifier.py#L10) identifies requested actions and assigns multiple categories where appropriate. | Categories and actions |
+| Retrieve | Keyword-only [BM25 scoring](post_classification/experiments/hybrid_retrieval/retrieval.py#L191-L196) with [field keyword queries](post_classification/experiments/bm25_field_keywords_v1_only_chunkextract/schemas.py#L133); [deduplicate and pack](post_classification/experiments/hybrid_regtrieval_8k_v2/compact.py#L168) the top five candidates per field within 8,192 input tokens. | Evidence packet |
+| Extract | [SFT V2](QWEN%20SFT%20V2/train.py#L189) generates category-specific values-only JSON, with repeated records and nulls for missing information. | Field records |
+| Review and store | [Validate](post_classification/extraction/pipeline.py#L360), obtain [human approval](post_classification/extraction/pipeline.py#L1222), and generate Excel through [openpyxl](post_classification/storage/archive.py#L159); track versions and review state in [SQLite](post_classification/storage/state.py#L15). | JSON, Excel and processing state |
 
 Categories 08, 09 and 11 use metadata-only outputs and bypass model-based field extraction.
 
@@ -24,19 +26,25 @@ Categories 08, 09 and 11 use metadata-only outputs and bypass model-based field 
 
 Keyword-only BM25 complete-evidence coverage for extraction categories **01, 02, 03, 04, 06, 07 and 10**:
 
-| Fold | Tasks with known facts | Pooled evidence coverage | Mean task coverage |
+| Fold | Number of Emails | Pooled evidence coverage | Mean task coverage |
 |---|---:|---:|---:|
-| Training | 115 | **98.7%** (667 / 676 facts) | **99.0%** |
-| Reused validation | 35 | **97.5%** (195 / 200 facts) | **98.3%** |
+| Training | 98 | **98.7%** (667 / 676 facts) | **99.0%** |
+| Validation | 32 | **97.5%** (195 / 200 facts) | **98.3%** |
 
-Only complete supporting evidence receives credit. Unstated, ambiguous and unassessable facts are excluded. These are **provisional context-availability scores, not generated-answer accuracy**; the reused validation fold is development data rather than a pristine final test.
+Email counts are unique; multi-label emails can contribute several category tasks. Only complete supporting evidence receives credit. Unstated, ambiguous and unassessable facts are excluded. These are **provisional context-availability scores, not generated-answer accuracy**; validation was used during development and is not an untouched final test.
 
 | Evaluation stage | Metrics / status |
 |---|---|
 | Classification | Micro-F1, macro-F1 and per-class precision/recall |
 | Field extraction | Per-field and per-class precision/recall/F1, record recall and null behavior — **work in progress** |
 
-Planned experiments: [Other Ablations to Try](#other-ablations-to-try).
+## Other Ablations to Try
+
+| Ablation | Planned comparison |
+|---|---|
+| Targeted data augmentation | Augment training examples for the least represented classes and those with the weakest generalization; keep evaluation folds fixed. |
+| NVIDIA and Mistral models | Compare newer open-weight candidates under the same task, evaluation criteria and hardware constraints. |
+| Agent-guided RAG | Test an agent using BM25 lexical retrieval and structure-based blocking to select evidence within the context budget. |
 
 ## Specifications
 
@@ -79,11 +87,3 @@ SFT uses a **separate CUDA environment** with PyTorch, Transformers, PEFT and bi
 **Privacy:** Client emails, attachments, email-derived data and identifying artifacts are kept locally and excluded from version control through an explicit publication allowlist. Public documentation uses sanitized examples. The privacy goal is local inference; GPT-assisted silver-label preparation is a separate research step. Model weights, private backups, datasets, predictions and client-specific reports are also excluded.
 
 The rules are listed in the root [`.gitignore`](.gitignore). They control which untracked files Git offers to include; they do not erase files or remove anything already committed.
-
-## Other Ablations to Try
-
-| Ablation | Planned comparison |
-|---|---|
-| Targeted data augmentation | Augment training examples for the least represented classes and those with the weakest generalization; keep evaluation folds fixed. |
-| NVIDIA and Mistral models | Compare newer open-weight candidates under the same task, evaluation criteria and hardware constraints. |
-| Agent-guided RAG | Test an agent using BM25 lexical retrieval and structure-based blocking to select evidence within the context budget. |
