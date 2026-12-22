@@ -4,6 +4,40 @@ A local-first pipeline that classifies patent-law correspondence and extracts st
 
 ![Patent email classification, BM25 retrieval, QLoRA extraction and Excel pipeline](patent-pipeline.png)
 
+## Method
+
+| Stage | Method | Output |
+|---|---|---|
+| Parse | MSG/EML plain text; PyMuPDF/Docling for attachments, with OCR or selective vision as needed. Preserve history and source references. | Source-tagged text |
+| Classify | V4 Ablation 1 identifies requested actions and assigns multiple categories where appropriate. | Categories and actions |
+| Retrieve | Keyword-only BM25; top five candidates per field, deduplicated and packed within 8,192 input tokens. | Evidence packet |
+| Extract | SFT V2 generates category-specific values-only JSON, with repeated records and nulls for missing information. | Field records |
+| Review and store | Validate, obtain human approval, and generate Excel through openpyxl; track versions and review state in SQLite. | JSON, Excel and processing state |
+
+Categories 08, 09 and 11 use metadata-only outputs and bypass model-based field extraction.
+
+**SFT V2:** 109 training / 35 validation email-category pairs, using provisional silver labels generated/reviewed with **GPT 6.3 Astra**, correction imports and evidence checks. QLoRA starts from Qwen3.5-9B for three epochs at learning rate 2e-5; prompt tokens and unresolved or retrieval-unsupported values are loss-masked. Folds and duplicate groups stay fixed. Silver labels are not independently human-verified gold.
+
+## Evaluation
+
+**Recall is the priority: false negatives are more costly than false positives.** Precision tracks the human-review workload.
+
+Keyword-only BM25 complete-evidence coverage for extraction categories **01, 02, 03, 04, 06, 07 and 10**:
+
+| Fold | Tasks with known facts | Pooled evidence coverage | Mean task coverage |
+|---|---:|---:|---:|
+| Training | 115 | **98.7%** (667 / 676 facts) | **99.0%** |
+| Reused validation | 35 | **97.5%** (195 / 200 facts) | **98.3%** |
+
+Only complete supporting evidence receives credit. Unstated, ambiguous and unassessable facts are excluded. These are **provisional context-availability scores, not generated-answer accuracy**; the reused validation fold is development data rather than a pristine final test.
+
+| Evaluation stage | Metrics / status |
+|---|---|
+| Classification | Micro-F1, macro-F1 and per-class precision/recall |
+| Field extraction | Per-field and per-class precision/recall/F1, record recall and null behavior — **work in progress** |
+
+Planned experiments: [Other Ablations to Try](#other-ablations-to-try).
+
 ## Specifications
 
 | Component | Current baseline / tested configuration |
@@ -22,31 +56,6 @@ The diagram summarizes the selected research workflow. The SFT adapter has been 
 ## Repository organization
 
 To be documented after the remaining folder cleanup. See [the sanitized agent guide](forAgentREADME.md) for the current implementation boundaries.
-
-## Method
-
-1. **Ingest and parse.** Read MSG/EML subject and plain-text body, preserve current-message/history boundaries, and parse relevant attachments. Native PDF text uses PyMuPDF; complex layouts and Word documents use Docling or native conversion, with OCR and selective vision where needed. Parsing failures remain visible for review.
-2. **Classify.** V4 Ablation 1 identifies requested actions and assigns one or more categories. Classification remains separate from field extraction.
-3. **Retrieve context.** Category/field-specific keyword queries rank parsed passages using BM25. The baseline allocates top-five candidates per field in rank rounds, deduplicates shared blocks and packs the retained evidence into the measured 8K input budget. Retrieval does not use reference answers.
-4. **Extract fields.** Qwen receives one category's handbook, field definitions and retained evidence. The SFT V2 experiment produces values-only JSON with separate records for repeated matters. Missing or unresolved information stays null. Metadata-only categories 08, 09 and 11 bypass model-based field extraction.
-5. **Validate, review and store.** Check types and available source support, preserve unresolved conflicts, and obtain human review before approval. Generate one Excel workbook per email with category worksheets using openpyxl; preserve versions and processing state locally.
-
-**How SFT V2 was trained.** Provisional source-grounded silver labels were generated/reviewed with **GPT 6.3 Astra**, followed by correction imports and evidence checks. The corrected dataset contains **109 training and 35 validation email-category pairs**. Training starts from the original Qwen3.5-9B base using QLoRA for three epochs at learning rate 2e-5. Loss applies to the assistant target; prompt tokens and unresolved or retrieval-unsupported field values are masked with `-100`. Duplicate groups stay within their original folds. Class 05 is excluded from SFT V2; the original incomplete-retrieval email exclusions also remain. Silver labels are not independently human-verified gold.
-
-## Evaluation
-
-The client's priority is **high recall: false negatives are more costly than false positives**. Missing a requested task or required field creates more downstream risk than surfacing an extra candidate for human review. Precision is still tracked to keep that review workload manageable.
-
-The frozen keyword-only BM25 comparison measures whether the retained prompt contains complete reviewed supporting evidence:
-
-| Fold | Pooled complete-evidence coverage | Mean email-category task coverage |
-|---|---:|---:|
-| Training: 149 emails / 132 extraction tasks | **68.3%** (1,219 / 1,784 known facts) | **97.1%** |
-| Reused validation: 62 emails / 46 extraction tasks | **93.2%** (428 / 459 known facts) | **96.9%** |
-
-Partial evidence receives no complete-coverage credit; genuinely unstated, ambiguous and unassessable fields are excluded. Pooled coverage weights repeated records heavily, including the large IDS/Class 05 cases; mean task coverage weights tasks equally. These are **provisional context-availability scores, not generated-answer accuracy**, and the reused validation fold is development data rather than a pristine final test.
-
-Classification evaluation uses **micro-F1, macro-F1 and per-class precision/recall**. Generated-field evaluation uses **per-field and per-class precision/recall/F1**, record recall and null behavior: **work in progress**, with value-normalization and record-structure auditing underway. Retrieval, classification and field-extraction scores are reported separately.
 
 ## Setup
 
@@ -70,3 +79,11 @@ SFT uses a **separate CUDA environment** with PyTorch, Transformers, PEFT and bi
 **Privacy:** Client emails, attachments, email-derived data and identifying artifacts are kept locally and excluded from version control through an explicit publication allowlist. Public documentation uses sanitized examples. The privacy goal is local inference; GPT-assisted silver-label preparation is a separate research step. Model weights, private backups, datasets, predictions and client-specific reports are also excluded.
 
 The rules are listed in the root [`.gitignore`](.gitignore). They control which untracked files Git offers to include; they do not erase files or remove anything already committed.
+
+## Other Ablations to Try
+
+| Ablation | Planned comparison |
+|---|---|
+| Targeted data augmentation | Augment training examples for the least represented classes and those with the weakest generalization; keep evaluation folds fixed. |
+| NVIDIA and Mistral models | Compare newer open-weight candidates under the same task, evaluation criteria and hardware constraints. |
+| Agent-guided RAG | Test an agent using BM25 lexical retrieval and structure-based blocking to select evidence within the context budget. |
