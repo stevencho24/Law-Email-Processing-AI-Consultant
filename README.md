@@ -40,11 +40,16 @@ Email counts are unique; multi-label emails can contribute several category task
 
 ## Other Ablations to Try
 
+Planned experiments; model shortlist checked December 22, 2026. Compare total parameter counts with Qwen3.5-9B, rather than active parameters alone.
+
 | Ablation | Planned comparison |
 |---|---|
-| Targeted data augmentation | Augment training examples for the least represented classes and those with the weakest generalization; keep evaluation folds fixed. |
-| NVIDIA and Mistral models | Compare newer open-weight candidates under the same task, evaluation criteria and hardware constraints. |
-| Agent-guided RAG | Test an agent using BM25 lexical retrieval and structure-based blocking to select evidence within the context budget. |
+| Targeted data augmentation | Identify rare classes and the largest training-to-validation recall gaps. Add 1–2 source-checked English/Korean paraphrases per selected training email, preserving entities, dates, amounts and labels; compare per-class precision/recall/F1 at the same optimizer-step budget. |
+| NVIDIA model | Test [Nemotron 3.5 Bolt E4B BF16](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16): **8B total / 4B effective parameters**. Compare instruction following, field accuracy and English/Korean recall against Qwen3.5-9B. |
+| Mistral model | Test [Ministral 3 8B Instruct 2512 BF16](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16): **8.4B language + 0.4B vision parameters**. Start with the same text-only extraction task to isolate the model change. |
+| Agent-guided RAG | Group candidates by section/table structure and explicit matter IDs where available, then run keyword-only BM25 within those groups. Allow one follow-up retrieval round for unresolved fields, with an 8,192-token input cap per call; compare evidence coverage, missed records and total latency against fixed top-five retrieval. |
+
+Keep folds, source documents and field schemas fixed; augmented copies stay in their original training groups. For model swaps, preserve the selected evidence and report tokenizer-measured 8K overflows without truncation. Start with 4-bit inference; attempt QLoRA only after a 16GB VRAM smoke test. Report per-class precision/recall/F1, evidence coverage, hallucinated values, total tokens/model calls, latency and peak VRAM; the agent arm must count both rounds.
 
 ## Specifications
 
